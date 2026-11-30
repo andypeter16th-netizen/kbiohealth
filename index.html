@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="충청북도 14개 시군구의 인구, 고령화, 병원 인프라와 의료 접근성 비교">
+<title>충북 의료 접근성 대시보드</title>
+<style>
+:root{color-scheme:light;--bg:#eef1eb;--white:#fff;--ink:#152821;--muted:#4e6259;--line:#dbe4db;--green:#08775e;--orange:#a84c24;--lime:#d8f4a2;--dark:#113a30;--radius:20px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+button,select,input{font:inherit}button{cursor:pointer}a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0a8064;outline-offset:3px}
+.wrap{max-width:1360px;margin:auto;padding-inline:36px}
+.top{background:#f9fbf6;border-bottom:1px solid var(--line)}
+.top .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;white-space:nowrap}
+.brand-mark{background:var(--dark);color:var(--lime);height:27px;width:27px;border-radius:8px;display:grid;place-items:center;font-size:19px;line-height:1}
+.top nav{display:flex;gap:26px;font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}
+main{padding-block:28px 52px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#102f29,#16473a);color:white;border-radius:26px;padding:40px 44px;display:grid;grid-template-columns:1.15fr 1fr;gap:42px;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse at 94% -30%,transparent 0 29px,#d8f4a216 30px 31px,transparent 32px 44px);mask-image:linear-gradient(90deg,transparent 30%,black)}
+.hero>*{position:relative;min-width:0}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--lime);font-weight:750;letter-spacing:.035em}
+.eyebrow:before{content:"";display:block;width:24px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.25rem,4.35vw,4.15rem);line-height:1.11;letter-spacing:-.065em;margin:14px 0 18px;word-break:keep-all}
+.hero p{color:#d8e8db;max-width:36ch;word-break:keep-all}
+.hero-card{background:#0c2d25dc;border:1px solid #a6d1ac43;border-radius:19px;padding:23px 25px}
+.hero-card h2{font-size:15px;font-weight:650;color:#e1eee4}
+.hero-number{font-size:clamp(2.45rem,4.4vw,4rem);line-height:1.05;color:var(--lime);font-weight:800;letter-spacing:-.07em;margin:4px 0 14px}
+.hero-number small{font-size:.43em;margin-left:5px;letter-spacing:0}
+.hero-row{display:grid;grid-template-columns:74px 1fr 62px;gap:10px;align-items:center;margin-top:9px;font-size:14px;font-weight:700}
+.hero-row b{text-align:right;font-variant-numeric:tabular-nums}
+.hero-track{background:#365a4d;height:8px;border-radius:20px;overflow:hidden}.hero-track i{display:block;height:100%;border-radius:20px;background:var(--lime)}.hero-row:nth-of-type(2) .hero-track i{background:#8cbfae}
+.hero-card .hero-note{font-size:12px;margin-top:13px;max-width:none;color:#b7ccbf}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 29px}
+.kpi,.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius)}
+.kpi{padding:17px 20px 18px}.kpi-label{font-weight:700;color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}.kpi-label:before{content:"";width:9px;height:9px;background:#12836a;border-radius:3px}.kpi:nth-child(2n) .kpi-label:before{background:#c06b42}
+.kpi-value{font-size:clamp(1.55rem,2.75vw,2.65rem);letter-spacing:-.065em;font-weight:820;line-height:1.2;margin:6px 0 3px;white-space:nowrap;font-variant-numeric:tabular-nums}.kpi-value small{font-size:.48em;letter-spacing:0;margin-left:4px}.kpi-note{font-size:13px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:12px}
+.section-head h2{font-size:1.7rem;letter-spacing:-.05em;line-height:1.22}.section-head p{margin-top:4px;color:var(--muted);font-size:14px;word-break:keep-all}
+.filters{display:flex;gap:4px;border:1px solid var(--line);border-radius:12px;background:#fafcf8;padding:4px;flex-shrink:0}
+.filters button{border:0;background:transparent;color:#40564b;font-weight:700;font-size:14px;white-space:nowrap;border-radius:8px;padding:7px 11px}.filters button[aria-pressed="true"]{background:var(--dark);color:white}
+.charts{display:grid;grid-template-columns:1.04fr 1fr;gap:16px;align-items:stretch}
+.panel{min-width:0;padding:21px 22px}
+.panel-head{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.panel h3{font-size:1.22rem;letter-spacing:-.045em;font-weight:800;line-height:1.3}
+.panel-desc{font-size:13px;color:var(--muted);margin-top:5px;word-break:keep-all}
+select,input{background:#f8faf6;border:1px solid #ccd8ce;color:var(--ink);border-radius:9px;padding:7px 9px;font-weight:650;font-size:14px;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:7px 17px;margin:13px 0 9px;color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green)}.dot.county{background:var(--orange);border-radius:2px;transform:rotate(45deg)}.dash{width:15px;border-top:1px dashed #64786d}
+.bars{display:grid;gap:3px}.bar{display:grid;grid-template-columns:80px 1fr 62px;align-items:center;gap:10px;padding:3px 6px;background:transparent;border:1px solid transparent;border-radius:7px;text-align:left;color:var(--ink);min-height:27px;font-size:13px}.bar:hover,.bar[aria-pressed=true]{background:#edf5ee;border-color:#dbe9dd}.bar-name{white-space:nowrap;font-weight:700}.track{height:9px;border-radius:4px;background:#edf1ec;overflow:hidden}.fill{display:block;height:100%;border-radius:4px;background:var(--green)}.fill.county{background:var(--orange)}.bar-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}
+.plot{width:100%;height:auto;display:block;overflow:visible}.plot text{font-family:inherit;fill:var(--muted);font-size:13px}.plot .axis-label{font-size:13px;font-weight:750}.plot .point-label{fill:var(--ink);font-weight:750;font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.point{cursor:pointer}.point .halo{stroke:transparent;fill:none;stroke-width:1.5}.point:is(:focus,:hover,[aria-pressed=true]) .halo{stroke:#163d31}.point:focus{outline:none}
+.detail{margin-top:6px;background:#f0f5ee;border:1px solid #dfe9df;border-radius:12px;padding:12px 14px;min-height:99px}.detail strong{font-size:15px}.detail .type{font-size:12px;color:var(--muted);margin-left:8px}.detail dl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:7px 0 0}.detail dt{color:var(--muted);font-size:12px}.detail dd{margin:0;font-size:15px;font-weight:780;font-variant-numeric:tabular-nums}
+.raw{margin-top:29px}.raw .panel{padding:0;overflow:hidden}.table-tools{display:flex;gap:10px;align-items:center}.table-wrap{overflow-x:auto;scroll-margin-top:12px}.table-wrap:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+th,td{padding:10px 11px;border-bottom:1px solid #e8eee7;text-align:right}th:first-child,td:first-child{text-align:left;padding-left:20px}th:last-child,td:last-child{padding-right:20px}th{background:#f3f7f1;color:#345146;font-weight:750}th button{border:0;padding:1px 0;background:transparent;color:inherit;font-size:inherit;font-weight:inherit}th button:hover{text-decoration:underline}th[aria-sort] button{color:#00694f}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f5f9f3}.empty{text-align:center!important;color:var(--muted);padding:22px!important}
+.table-status{font-size:13px;color:var(--muted);padding:11px 20px;border-top:1px solid var(--line)}
+footer{margin-top:25px;color:var(--muted);font-size:13px}footer details{border-top:1px solid #cfdbcf;padding-top:12px}footer summary{cursor:pointer;color:var(--ink);font-weight:800;font-size:14px}footer ul{padding-left:20px;margin:7px 0 0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.wrap{padding-inline:22px}.hero{padding:30px;gap:24px}.panel{padding:17px}.kpi{padding:14px}}
+@media(max-width:740px){.hero,.charts{grid-template-columns:1fr}.hero{gap:18px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-value{font-size:1.85rem}.top .wrap{height:56px}.top nav{gap:13px}.hero h1 br{display:none}}
+@media(max-width:480px){.wrap{padding-inline:13px}.top .wrap{gap:8px}.top nav{font-size:12px;gap:9px}.brand{font-size:14px;gap:6px}.brand-mark{height:22px;width:22px;font-size:16px}main{padding-block:14px 26px}.hero{padding:21px;border-radius:18px}.hero-card{padding:15px}.kpis{gap:8px;margin-bottom:23px}.kpi{border-radius:13px;padding:11px}.kpi-value{font-size:1.62rem}.section-head{align-items:start;flex-direction:column;gap:8px}.panel{padding:14px}.panel h3{font-size:1.1rem}.panel-head select{width:125px}.bar{grid-template-columns:70px 1fr 57px;gap:6px}.plot text{font-size:15px}.plot .point-label{font-size:13px}.plot .axis-label{font-size:14px}}
+@media print{body{background:#fff}*{print-color-adjust:exact}.top nav,.filters,.table-tools{display:none}.wrap{padding:0}.panel,.kpi,.hero{break-inside:avoid}.table-wrap{overflow:visible}table{font-size:10px}th,td{padding:4px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">+</span> 충북 의료지표</a>
+  <nav aria-label="대시보드 메뉴"><a href="#explore">지역 비교</a><a href="#data">요약 데이터</a></nav>
+</div></header>
+<main class="wrap" id="top">
+  <section class="hero" aria-labelledby="title">
+    <div><div class="eyebrow" id="scope"></div><h1 id="title">충북 의료 접근성<br>대시보드</h1><p id="hero-copy"></p></div>
+    <div class="hero-card">
+      <h2>시·구 대비 군 지역의 최근접 병원 거리</h2>
+      <div id="ratio" class="hero-number"></div>
+      <div id="hero-bars"></div>
+      <p class="hero-note">각 지역의 최근접 병원 거리를 총인구로 다시 가중한 근사치</p>
+    </div>
+  </section>
+  <section id="kpis" class="kpis" aria-label="충북 전체 주요 지표"></section>
+  <section id="explore" aria-labelledby="explore-title">
+    <div class="section-head">
+      <div><h2 id="explore-title">시군구별 지표 비교</h2><p>막대나 점을 선택하면 해당 지역의 상세 지표가 표시됩니다.</p></div>
+      <div class="filters" role="group" aria-label="비교할 지역 유형">
+        <button type="button" data-group="all" aria-pressed="true">전체</button><button type="button" data-group="city" aria-pressed="false">시·구</button><button type="button" data-group="county" aria-pressed="false">군</button>
+      </div>
+    </div>
+    <div class="charts">
+      <article class="panel">
+        <div class="panel-head"><div><h3 id="rank-title">지역별 최근접 병원 거리</h3><p class="panel-desc" id="rank-desc"></p></div>
+          <select id="metric" aria-label="막대그래프 지표">
+            <option value="distance">병원 거리</option><option value="age">고령 비율</option><option value="hospitalRate">병원 밀도</option><option value="careRate">요양병원 밀도</option>
+          </select>
+        </div>
+        <div class="legend" aria-hidden="true"><span><i class="dot"></i>시·구</span><span><i class="dot county"></i>군</span></div>
+        <div class="bars" id="bars" role="group" aria-labelledby="rank-title"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h3 id="scatter-title">고령화와 병원 접근성</h3><p class="panel-desc">점 하나는 시군구 한 곳을 나타냅니다.</p></div></div>
+        <div class="legend" aria-hidden="true"><span><i class="dot"></i>시·구</span><span><i class="dot county"></i>군</span><span><i class="dash"></i>전체 인구가중 값</span></div>
+        <svg id="plot" class="plot" viewBox="0 0 520 338" role="group" aria-labelledby="scatter-title" aria-describedby="plot-desc"><desc id="plot-desc">가로축은 고령인구 비율, 세로축은 인구가중 최근접 병원 거리입니다. 각 점을 선택하면 해당 시군구 지표가 표시됩니다.</desc></svg>
+        <div id="detail" class="detail" aria-live="polite" aria-atomic="true"></div>
+      </article>
+    </div>
+  </section>
+  <section class="raw" id="data" aria-labelledby="data-title">
+    <div class="section-head">
+      <div><h2 id="data-title">시군구 요약 데이터</h2><p>열 제목을 선택해 정렬할 수 있습니다.</p></div>
+      <div class="table-tools"><label class="visually-hidden" for="search">시군구 검색</label><input type="search" id="search" placeholder="시군구 검색"></div>
+    </div>
+    <div class="panel">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="시군구별 데이터 표">
+        <table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <div class="table-status" id="table-status" aria-live="polite"></div>
+    </div>
+  </section>
+  <footer><details open><summary>데이터 출처 및 집계 기준</summary>
+    <ul>
+      <li>출처는 첨부 파일 <strong>충북_시군구_요약.csv</strong>입니다. 기준일과 고령인구 연령 정의는 파일에 기재되어 있지 않습니다.</li>
+      <li>시·구는 청주시 4개 구, 충주시, 제천시입니다. 군은 나머지 8개 지역입니다.</li>
+      <li>전체 고령 비율은 고령인구 합계를 총인구 합계로 나눈 값입니다. 집계 거리는 CSV의 시군구별 거리와 총인구로 계산한 인구가중 평균이며, 원본 거리의 반올림을 포함한 근사치입니다.</li>
+      <li>인구 10만 명당 병원과 고령인구 1만 명당 요양병원은 CSV에 수록된 값을 사용했습니다.</li>
+    </ul>
+  </details></footer>
+  <noscript>차트와 데이터 표를 보려면 브라우저에서 JavaScript를 활성화하세요.</noscript>
+</main>
+<script type="application/json" id="source-data">[{"name": "청주시 흥덕구", "grid": 198, "population": 306500, "senior": 41838, "hospitals": 18, "care": 1, "age": 13.7, "hospitalRate": 5.9, "careRate": 0.24, "distance": 1.3, "group": "city"}, {"name": "충주시", "grid": 977, "population": 216015, "senior": 53022, "hospitals": 15, "care": 6, "age": 24.5, "hospitalRate": 6.9, "careRate": 1.13, "distance": 2.3, "group": "city"}, {"name": "청주시 상당구", "grid": 405, "population": 198958, "senior": 38924, "hospitals": 12, "care": 1, "age": 19.6, "hospitalRate": 6.0, "careRate": 0.26, "distance": 1.1, "group": "city"}, {"name": "청주시 청원구", "grid": 215, "population": 193882, "senior": 30826, "hospitals": 13, "care": 1, "age": 15.9, "hospitalRate": 6.7, "careRate": 0.32, "distance": 1.4, "group": "city"}, {"name": "청주시 서원구", "grid": 120, "population": 176674, "senior": 34718, "hospitals": 16, "care": 6, "age": 19.7, "hospitalRate": 9.1, "careRate": 1.73, "distance": 0.7, "group": "city"}, {"name": "제천시", "grid": 885, "population": 130934, "senior": 36951, "hospitals": 10, "care": 5, "age": 28.2, "hospitalRate": 7.6, "careRate": 1.35, "distance": 2.2, "group": "city"}, {"name": "음성군", "grid": 522, "population": 106365, "senior": 25439, "hospitals": 6, "care": 1, "age": 23.9, "hospitalRate": 5.6, "careRate": 0.39, "distance": 4.7, "group": "county"}, {"name": "진천군", "grid": 410, "population": 97307, "senior": 18406, "hospitals": 4, "care": 1, "age": 18.9, "hospitalRate": 4.1, "careRate": 0.54, "distance": 2.5, "group": "county"}, {"name": "옥천군", "grid": 543, "population": 47393, "senior": 18085, "hospitals": 2, "care": 1, "age": 38.2, "hospitalRate": 4.2, "careRate": 0.55, "distance": 4.6, "group": "county"}, {"name": "영동군", "grid": 848, "population": 44035, "senior": 18286, "hospitals": 4, "care": 2, "age": 41.5, "hospitalRate": 9.1, "careRate": 1.09, "distance": 6.2, "group": "county"}, {"name": "괴산군", "grid": 845, "population": 38371, "senior": 16812, "hospitals": 4, "care": 1, "age": 43.8, "hospitalRate": 10.4, "careRate": 0.59, "distance": 5.1, "group": "county"}, {"name": "증평군", "grid": 80, "population": 37391, "senior": 8140, "hospitals": 2, "care": 1, "age": 21.8, "hospitalRate": 5.3, "careRate": 1.23, "distance": 1.8, "group": "county"}, {"name": "보은군", "grid": 582, "population": 30046, "senior": 13929, "hospitals": 5, "care": 3, "age": 46.4, "hospitalRate": 16.6, "careRate": 2.15, "distance": 3.9, "group": "county"}, {"name": "단양군", "grid": 784, "population": 26949, "senior": 11742, "hospitals": 1, "care": 1, "age": 43.6, "hospitalRate": 3.7, "careRate": 0.85, "distance": 6.7, "group": "county"}]</script>
+<script>
+"use strict";
+const regions = JSON.parse(document.getElementById("source-data").textContent);
+const byId = id => document.getElementById(id);
+const fmt = (number, digits = 0) => number.toLocaleString("ko-KR", {
+  minimumFractionDigits: digits, maximumFractionDigits: digits
+});
+const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
+const population = sum(regions, "population");
+const seniorPopulation = sum(regions, "senior");
+const weightedDistance = rows => rows.reduce((total, row) => total + row.population * row.distance, 0) / sum(rows, "population");
+const overallDistance = weightedDistance(regions);
+const overallAge = seniorPopulation / population * 100;
+const groups = {all:"전체",city:"시·구",county:"군"};
+const metrics = {
+  distance:{title:"지역별 최근접 병원 거리", description:"인구가중 최근접 병원 거리", unit:" km", digits:1},
+  age:{title:"지역별 고령인구 비율", description:"총인구 중 고령인구가 차지하는 비율", unit:"%", digits:1},
+  hospitalRate:{title:"지역별 병원 밀도", description:"인구 10만 명당 병원 수", unit:"곳", digits:1},
+  careRate:{title:"지역별 요양병원 밀도", description:"고령인구 1만 명당 요양병원 수", unit:"곳", digits:2}
+};
+const valueOf = (row, key) => fmt(row[key], metrics[key].digits) + metrics[key].unit;
+const shortName = row => row.name.replace(/^청주시 /, "");
+const groupDistance = {
+  city:weightedDistance(regions.filter(row => row.group === "city")),
+  county:weightedDistance(regions.filter(row => row.group === "county"))
+};
+const extreme = (rows, key) => rows.reduce((best, row) => row[key] > best[key] ? row : best);
+const farthest = extreme(regions, "distance");
+const oldest = extreme(regions, "age");
+let group = "all";
+let metric = "distance";
+let selected = farthest;
+let sort = {key:"population", direction:-1};
+const visibleRows = () => regions.filter(row => group === "all" || row.group === group);
+
+function renderOverview() {
+  byId("scope").textContent = "충청북도 " + regions.length + "개 시군구";
+  byId("hero-copy").textContent = "인구 구조와 의료 인프라를 비교합니다. 최근접 병원 거리가 가장 긴 지역은 " +
+    farthest.name + "(" + valueOf(farthest,"distance") + "), 고령인구 비율이 가장 높은 지역은 " +
+    oldest.name + "(" + valueOf(oldest,"age") + ")입니다.";
+  byId("ratio").innerHTML = fmt(groupDistance.county / groupDistance.city, 1) + "<small>배</small>";
+  byId("hero-bars").innerHTML = ["city","county"].map(key =>
+    '<div class="hero-row"><span>' + groups[key] + ' 지역</span><span class="hero-track" aria-hidden="true"><i style="width:' +
+    groupDistance[key] / groupDistance.county * 100 + '%"></i></span><b>' + fmt(groupDistance[key],2) + ' km</b></div>'
+  ).join("");
+  const cards = [
+    ["총인구", fmt(population), "명", "고령인구 " + fmt(seniorPopulation) + "명"],
+    ["고령인구 비율", fmt(overallAge,1), "%", "14개 시군구 인구 합계 기준"],
+    ["병원 수", fmt(sum(regions,"hospitals")), "곳", "요양병원 CSV 집계 " + fmt(sum(regions,"care")) + "곳"],
+    ["평균 최근접 병원 거리", fmt(overallDistance,2), "km", "시군구 총인구로 가중"]
+  ];
+  byId("kpis").innerHTML = cards.map(([label,value,unit,note]) => '<article class="kpi"><div class="kpi-label">' +
+    label + '</div><div class="kpi-value">' + value + '<small>' + unit + '</small></div><div class="kpi-note">' +
+    note + '</div></article>').join("");
+}
+
+function renderBars() {
+  const current = metrics[metric];
+  byId("rank-title").textContent = current.title;
+  byId("rank-desc").textContent = current.description + " · 높은 값부터";
+  const max = extreme(regions, metric)[metric];
+  byId("bars").innerHTML = [...visibleRows()].sort((a,b) => b[metric] - a[metric]).map(row =>
+    '<button type="button" class="bar" data-region="' + row.name + '" aria-label="' + row.name + ' ' +
+    valueOf(row,metric) + '" aria-pressed="' + (row === selected) + '"><span class="bar-name">' + shortName(row) +
+    '</span><span class="track" aria-hidden="true"><span class="fill ' + row.group + '" style="width:' +
+    row[metric] / max * 100 + '%"></span></span><span class="bar-val">' + valueOf(row,metric) + '</span></button>'
+  ).join("");
+}
+
+const svgNS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, content) {
+  const node = document.createElementNS(svgNS,tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+function renderPlot() {
+  const plot = byId("plot");
+  plot.replaceChildren(plot.querySelector("desc"));
+  const x = age => 47 + (age - 10) / 40 * 447;
+  const y = distance => 283 - distance / 8 * 251;
+  const add = (tag, attrs, content) => plot.append(svg(tag,attrs,content));
+  for (const tick of [0,2,4,6,8]) {
+    add("line",{x1:x(10),x2:x(50),y1:y(tick),y2:y(tick),stroke:"#e1e8e0"});
+    add("text",{x:36,y:y(tick)+4,"text-anchor":"end"},tick);
+  }
+  for (const tick of [10,20,30,40,50]) {
+    add("text",{x:x(tick),y:305,"text-anchor":"middle"},tick);
+  }
+  add("text",{x:14,y:14,class:"axis-label"},"병원 거리 (km)");
+  add("text",{x:494,y:328,"text-anchor":"end",class:"axis-label"},"고령인구 비율 (%)");
+  add("line",{x1:x(overallAge),x2:x(overallAge),y1:y(0),y2:y(8),stroke:"#6b8174","stroke-dasharray":"4 5"});
+  add("line",{x1:x(10),x2:x(50),y1:y(overallDistance),y2:y(overallDistance),stroke:"#6b8174","stroke-dasharray":"4 5"});
+  for (const row of visibleRows()) {
+    const point = svg("g",{class:"point",transform:"translate("+x(row.age)+" "+y(row.distance)+")",
+      tabindex:0,role:"button","data-region":row.name,"aria-pressed":row === selected,
+      "aria-label":row.name + " 고령인구 비율 " + valueOf(row,"age") + ", 병원 거리 " + valueOf(row,"distance")});
+    point.append(svg("title",{},row.name + " · " + valueOf(row,"age") + " · " + valueOf(row,"distance")));
+    point.append(svg("circle",{r:12,class:"halo"}),svg("circle",{r:13,fill:"transparent"}));
+    if (row.group === "county") {
+      point.append(svg("path",{d:"M0 -7 L7 0 L0 7 L-7 0 Z",fill:"#a84c24",stroke:"#fff","stroke-width":1.2}));
+    } else {
+      point.append(svg("circle",{r:6,fill:"#08775e",stroke:"#fff","stroke-width":1.2}));
+    }
+    plot.append(point);
+  }
+  plot.append(svg("text",{id:"point-caption",class:"point-label","aria-hidden":true}));
+  updatePointCaption();
+}
+
+function updatePointCaption() {
+  const caption = byId("point-caption");
+  const point = Array.from(byId("plot").querySelectorAll("[data-region]")).find(node => node.dataset.region === selected.name);
+  caption.setAttribute("transform", point.getAttribute("transform"));
+  caption.setAttribute("x", selected.age > 38 ? -13 : 13);
+  caption.setAttribute("y",-12);
+  caption.setAttribute("text-anchor", selected.age > 38 ? "end" : "start");
+  caption.textContent = shortName(selected);
+}
+
+function renderDetail() {
+  byId("detail").innerHTML = "<strong>" + selected.name + '</strong><span class="type">' + groups[selected.group] +
+    "</span><dl><div><dt>최근접 병원</dt><dd>" + valueOf(selected,"distance") +
+    "</dd></div><div><dt>고령 비율</dt><dd>" + valueOf(selected,"age") +
+    "</dd></div><div><dt>병원 / 요양병원</dt><dd>" + fmt(selected.hospitals) + " / " + fmt(selected.care) + "곳</dd></div></dl>";
+}
+function selectRegion(name) {
+  selected = regions.find(row => row.name === name);
+  for (const node of document.querySelectorAll("#bars [data-region], #plot [data-region]")) {
+    node.setAttribute("aria-pressed", node.dataset.region === name);
+  }
+  updatePointCaption();
+  renderDetail();
+}
+function renderCharts() {
+  renderBars();
+  renderPlot();
+  renderDetail();
+}
+
+const columns = [
+  ["name","시군구"],["grid","격자 수"],["population","총인구"],["senior","고령인구"],
+  ["hospitals","병원 수"],["care","요양병원 수"],["age","고령 비율 (%)"],
+  ["hospitalRate","병원 / 10만 명"],["careRate","요양병원 / 고령 1만 명"],["distance","병원 거리 (km)"]
+];
+const collator = new Intl.Collator("ko");
+function renderTable() {
+  const query = byId("search").value.replace(/\s+/g,"");
+  const filtered = visibleRows().filter(row => row.name.replace(/\s+/g,"").includes(query));
+  filtered.sort((a,b) => sort.direction * (sort.key === "name"
+    ? collator.compare(a.name,b.name) : a[sort.key] - b[sort.key]) || collator.compare(a.name,b.name));
+  for (const cell of byId("columns").children) {
+    const button = cell.firstElementChild;
+    const active = button.dataset.key === sort.key;
+    const mark = button.lastElementChild;
+    mark.textContent = active ? (sort.direction === 1 ? " ▲" : " ▼") : "";
+    if (active) cell.setAttribute("aria-sort",sort.direction === 1 ? "ascending" : "descending");
+    else cell.removeAttribute("aria-sort");
+  }
+  byId("rows").innerHTML = filtered.length ? filtered.map(row =>
+    "<tr>" + columns.map(([key]) => "<td>" + (key === "name" ? row.name : fmt(row[key],metrics[key]?.digits ?? 0)) +
+      "</td>").join("") + "</tr>"
+  ).join("") : '<tr><td class="empty" colspan="' + columns.length + '">검색 결과가 없습니다.</td></tr>';
+  byId("table-status").textContent = groups[group] + " · " + filtered.length + "개 지역 표시";
+}
+
+byId("columns").innerHTML = columns.map(([key,label]) => '<th scope="col"><button type="button" data-key="' +
+  key + '">' + label + '<span aria-hidden="true"></span></button></th>').join("");
+byId("columns").addEventListener("click", event => {
+  const button = event.target.closest("[data-key]");
+  if (!button) return;
+  const key = button.dataset.key;
+  sort = {key,direction:key === sort.key ? -sort.direction : key === "name" ? 1 : -1};
+  renderTable();
+});
+document.querySelector(".filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-group]");
+  if (!button) return;
+  group = button.dataset.group;
+  for (const control of document.querySelectorAll(".filters button")) {
+    control.setAttribute("aria-pressed",control === button);
+  }
+  if (!visibleRows().includes(selected)) selected = extreme(visibleRows(),metric);
+  renderCharts();
+  renderTable();
+});
+byId("metric").addEventListener("change", event => {
+  metric = event.target.value;
+  renderBars();
+});
+byId("search").addEventListener("input",renderTable);
+for (const id of ["bars","plot"]) {
+  byId(id).addEventListener("click",event => {
+    const control = event.target.closest("[data-region]");
+    if (control) selectRegion(control.dataset.region);
+  });
+}
+byId("plot").addEventListener("keydown", event => {
+  if (event.target.dataset.region && ["Enter"," "].includes(event.key)) {
+    event.preventDefault();
+    selectRegion(event.target.dataset.region);
+  }
+});
+renderOverview();
+renderCharts();
+renderTable();
+</script>
+</body>
+</html>
